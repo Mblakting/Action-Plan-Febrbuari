@@ -32,11 +32,11 @@
 <body>
 
     <div id="app" class="bg-white p-8 rounded-[40px] shadow-2xl w-[90%] max-w-sm text-center card border-8 border-black">
-        </div>
+    </div>
 
-    <button id="ghost-btn" onmouseover="lari(this)" onclick="tangkap()" class="hidden moving-btn bg-green-500 text-white px-6 py-3 rounded-xl font-black border-4 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]">Sekarang pencet ini bro!</button>
+    <button id="ghost-btn" onclick="lari(this)" class="hidden moving-btn bg-green-500 text-white px-6 py-3 rounded-xl font-black border-4 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]">Sekarang pencet ini bro!</button>
 
-    <button id="stray-btn" onclick="nextStep('rahasi-2')" class="hidden floating-challenge bg-purple-500 text-white px-8 py-4 rounded-full font-black border-4 border-black shadow-xl animate-bounce">Lanjut Kedua</button>
+    <button id="stray-btn" onclick="nextStep('rahasi-2')" class="hidden floating-challenge bg-purple-500 text-white px-1 py-4 rounded-full font-black border-4 border-black shadow-xl animate-bounce">Lanjut Kedua</button>
 
     <div id="power-zone" class="hidden fixed bottom-10 left-0 right-0 flex flex-col items-center gap-4">
         <div class="w-64 bg-gray-800 h-10 rounded-full border-4 border-black overflow-hidden shadow-2xl">
@@ -76,6 +76,7 @@
                 ghostBtn.classList.remove('hidden');
                 ghostBtn.style.top = '50%';
                 ghostBtn.style.left = '50%';
+                ghostBtn.style.transform = 'translate(-50%, -50%)';
             }
 
             else if (state.step === 'rahasi-1') {
@@ -103,7 +104,8 @@
                 clearInterval(drainInterval);
                 app.innerHTML = `
                     <h2 class="text-4xl font-black mb-4 uppercase italic text-purple-600">KETIGA</h2>
-                    <p class="text-sm mb-6">Meminta pendapat teman untuk menyelesaikan.</p><button onclick="location.reload()" class="mt-6 text-xs underline font-bold">Kembali</button>
+                    <p class="text-sm mb-6">Meminta pendapat teman untuk menyelesaikan.</p>
+                    <button onclick="location.reload()" class="mt-6 text-xs underline font-bold">Kembali</button>
                 `;
             }
         }
@@ -129,12 +131,13 @@
                 lariCount++;
                 const x = Math.random() * (window.innerWidth - 150);
                 const y = Math.random() * (window.innerHeight - 100);
+                
+                btn.style.transform = 'none';
                 btn.style.left = x + 'px';
                 btn.style.top = y + 'px';
                 btn.innerText = `Yah ga kena wkwkwk`;
             } else {
-                btn.onmouseover = null;
-                btn.innerText = "yaudah nih...";
+                tangkap();
             }
         }
 
