@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Plan Februari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #6c43ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .card { transition: all 0.4s ease; z-index: 10; }
+        .moving-btn { position: fixed; z-index: 1000; transition: all 0.15s ease; }
+        .floating-challenge { position: fixed; z-index: 20; transition: all 0.3s ease; }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(5px); }
+            50% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+        .shake { animation: shake 0.2s infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="bg-white p-8 rounded-[40px] shadow-2xl w-[90%] max-w-sm text-center card border-8 border-black">
+        </div>
+
+    <button id="ghost-btn" onmouseover="lari(this)" onclick="tangkap()" class="hidden moving-btn bg-green-500 text-white px-6 py-3 rounded-xl font-black border-4 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]">Sekarang pencet ini bro!</button>
+
+    <button id="stray-btn" onclick="nextStep('rahasi-2')" class="hidden floating-challenge bg-purple-500 text-white px-8 py-4 rounded-full font-black border-4 border-black shadow-xl animate-bounce">Lanjut Kedua</button>
+
+    <div id="power-zone" class="hidden fixed bottom-10 left-0 right-0 flex flex-col items-center gap-4">
+        <div class="w-64 bg-gray-800 h-10 rounded-full border-4 border-black overflow-hidden shadow-2xl">
+            <div id="bar-fill" class="bg-purple-500 h-full w-0"></div>
+        </div>
+        <button onclick="hitPower()" class="w-20 h-20 bg-purple-600 text-white rounded-full font-black border-4 border-black shadow-lg active:scale-90 flex items-center justify-center">Lanjut Ketiga</button>
+    </div>
+
+    <script>
+        const app = document.getElementById('app');
+        const ghostBtn = document.getElementById('ghost-btn');
+        const strayBtn = document.getElementById('stray-btn');
+        const powerZone = document.getElementById('power-zone');
+
+        let state = { step: 'pw' };
+        let trollWords = ["SALAH", "WOI", "SAWIT", "JUGA", "POHON"];
+        let lariCount = 0;
+        let clickPower = 0;
+        let drainInterval;
+
+        function render() {
+            strayBtn.classList.add('hidden');
+            powerZone.classList.add('hidden');
+
+            if (state.step === 'pw') {
+                app.innerHTML = `
+                    <h2 class="text-3xl font-black mb-4 uppercase text-purple-500">Login Bang!</h2>
+                    <p class="text-gray-500 text-sm mb-6">Ketik "MASUK"</p>
+                    <input type="text" id="pw-in" oninput="trollInput(this)" class="w-full p-4 bg-purple-100 rounded-2xl mb-4 text-center font-bold text-xl outline-none border-4 border-black" placeholder="Ketik...">
+                    <button onclick="checkPw()" class="w-full bg-black text-white py-4 rounded-2xl font-black">KONFIRMASI</button>
+                    <p id="msg" class="mt-4 text-xs font-bold text-red-500"></p>
+                `;
+            }
+
+            else if (state.step === 'verify') {
+                app.style.display = 'none'; 
+                ghostBtn.classList.remove('hidden');
+                ghostBtn.style.top = '50%';
+                ghostBtn.style.left = '50%';
+            }
+
+            else if (state.step === 'rahasi-1') {
+                app.style.display = 'block';
+                app.innerHTML = `
+                    <h2 class="text-2xl font-black mb-4 uppercase text-purple-600">PERTAMA</h2>
+                    <p class="text-sm text-gray-500">Membedah Satu Masalah dengan Pertanyaan "Kenapa"</p>
+                `;
+                strayBtn.classList.remove('hidden');
+                strayBtn.style.left = '10%';
+                strayBtn.style.top = '80%';
+            }
+
+            else if (state.step === 'rahasi-2') {
+                app.style.display = 'block';
+                app.innerHTML = `
+                    <h2 class="text-2xl font-black mb-4 uppercase text-purple-600">KEDUA</h2>
+                    <p class="text-sm text-gray-500">Mencoba dengan berbagai macam cara</p>
+                `;
+                powerZone.classList.remove('hidden');
+                startDraining();
+            }
+
+            else if (state.step === 'rahasi-3') {
+                clearInterval(drainInterval);
+                app.innerHTML = `
+                    <h2 class="text-4xl font-black mb-4 uppercase italic text-purple-600">KETIGA</h2>
+                    <p class="text-sm mb-6">Meminta pendapat teman untuk menyelesaikan.</p><button onclick="location.reload()" class="mt-6 text-xs underline font-bold">Kembali</button>
+                `;
+            }
+        }
+
+        function trollInput(el) {
+            if (el.value.length > 0) {
+                el.value = trollWords[Math.floor(Math.random() * trollWords.length)];
+                document.getElementById('msg').innerText = "Salah... awokwok :D";
+            }
+        }
+
+        function checkPw() {
+            alert("Webnya eror bro, langsung klik konfirm aja kalo beruntung awokwok");
+            window.clickCount = (window.clickCount || 0) + 1;
+            if (window.clickCount >= 3) {
+                state.step = 'verify';
+                render();
+            }
+        }
+
+        function lari(btn) {
+            if (lariCount < 10) {
+                lariCount++;
+                const x = Math.random() * (window.innerWidth - 150);
+                const y = Math.random() * (window.innerHeight - 100);
+                btn.style.left = x + 'px';
+                btn.style.top = y + 'px';
+                btn.innerText = `Yah ga kena wkwkwk`;
+            } else {
+                btn.onmouseover = null;
+                btn.innerText = "yaudah nih...";
+            }
+        }
+
+        function tangkap() {
+            ghostBtn.classList.add('hidden');
+            state.step = 'rahasi-1';
+            render();
+        }
+
+        function hitPower() {
+            clickPower += 8;
+            if (clickPower > 100) clickPower = 100;
+            updateBar();
+            if (clickPower >= 100) {
+                nextStep('rahasi-3');
+            }
+        }
+
+        function startDraining() {
+            clearInterval(drainInterval);
+            drainInterval = setInterval(() => {
+                if (clickPower > 0) {
+                    clickPower -= 2.5; 
+                    updateBar();
+                }
+            }, 100);
+        }
+
+        function updateBar() {
+            const bar = document.getElementById('bar-fill');
+            if (bar) bar.style.width = clickPower + '%';
+        }
+
+        function nextStep(s) {
+            state.step = s;
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
